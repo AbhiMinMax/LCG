@@ -790,8 +790,13 @@ function AddEvent() {
                   const newGameXp = round2(Math.max(0, (opp.game_xp || 0) + getOppXp(opp)));
                   const lvNext = getPathLevel(newGameXp, pathKey);
                   const { rebirths: rebNext } = getRebirthInfo(newGameXp);
-                  const levelUp  = lvNext.level !== lvNow.level || rebNext !== rebNow;
-                  const rebirth  = rebNext > rebNow;
+                  // Compare overall position (rebirths × levels + level), so a drop
+                  // in level is never reported as a level up
+                  const posNow  = rebNow * 1000 + lvNow.level;
+                  const posNext = rebNext * 1000 + lvNext.level;
+                  const rebirth   = rebNext > rebNow;
+                  const levelUp   = posNext > posNow;
+                  const levelDown = posNext < posNow;
                   return (
                     <li key={opp.id}>
                       <strong>{opp.title}</strong>
@@ -808,6 +813,7 @@ function AddEvent() {
                         , {parseFloat(lvNext.xpIntoLevel.toFixed(2))}/{lvNext.xpForLevel} XP
                         {rebirth && <span style={{ color: '#c8a84b', fontWeight: 'bold', marginLeft: '8px' }}>{getNewRebirthSymbol(rebNext, pathKey)} Rebirth!</span>}
                         {levelUp && <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: '8px' }}>↑ Level up!</span>}
+                        {levelDown && <span style={{ color: 'var(--text-secondary)', marginLeft: '8px' }}>↓ Level down</span>}
                       </div>
                     </li>
                   );
